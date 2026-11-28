@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCL Grammar Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, clear, encouraging; one learner on a phone two days before the exam
+   IDEA a coach's deck of pattern cards: Malayalam cue on one side, English frame on the other
+   PICTURE the sentence builder: coloured word tiles he puts in order, slot colours repeated everywhere
+   COLOUR white ground, deep cobalt band, marigold highlight; slot colours blue/orange/green/magenta; red and green only for wrong/right
+   TYPE Archivo 800 titles, Atkinson Hyperlegible body, Noto Sans Malayalam for Malayalam
+   LAYOUT laptop: cobalt band with title + tabs, topic rail left, pattern card right; phone: tabs, topic chips scroll, card full width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#15171c,#eceef3);--mute:light-dark(#5b6170,#a3a9b8);--line:light-dark(#e3e6ec,#2a2e38);--panel:light-dark(#f5f7fb,#1a1d24);--band:light-dark(#1740c8,#132e8f);--mari:light-dark(#ffd257,#e8b93a);--mark:light-dark(#fff0b8,#4a3d12);--ok:light-dark(#11804a,#3fcf86);--okbg:light-dark(#e6f6ed,#11301f);--no:light-dark(#cf3a24,#ff7a63);--nobg:light-dark(#fdecea,#3a1813);--q:light-dark(#b0167f,#f06ac0);--h:light-dark(#1740c8,#7c9cff);--w:light-dark(#c96a06,#ffaa4d);--v:light-dark(#11804a,#3fcf86);--r:light-dark(#5b6170,#a3a9b8)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.ml{font-family:"Noto Sans Malayalam","Nirmala UI","Kartika","Malayalam Sangam MN",sans-serif;line-height:1.7}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--mari);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;max-width:1240px;margin:0 auto}
+h1{font:800 clamp(30px,4.4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;opacity:.85;font-size:16px}
+.prog{display:flex;align-items:center;gap:10px;font-size:15px;white-space:nowrap}
+.meter{width:150px;height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--mari);width:0;transition:width .4s}
+nav{display:flex;gap:4px;max-width:1240px;margin:18px auto 0;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:700;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 56px}
+.view{display:none}.view.on{display:block}
+.learn{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
+.rail{position:sticky;top:12px;display:flex;flex-direction:column;gap:4px}
+.rail button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:9px 10px;border-radius:10px;font-size:15px;min-height:44px}
+.rail button:hover{background:var(--panel)}
+.rail button[aria-selected=true]{background:var(--panel);font-weight:700;box-shadow:inset 3px 0 0 var(--band)}
+.rail .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--line);font-weight:700}
+.rail .done .n{background:var(--ok);color:#fff}
+.card h2{font:800 clamp(26px,3.4vw,36px)/1.1 Archivo,sans-serif;letter-spacing:-.02em;margin:0 0 14px}
+.cues{display:grid;gap:8px;margin-bottom:14px}
+.cue{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:12px 16px}
+.cue .ml{font-size:18px}
+.cue .ar{color:var(--mute);font-size:22px}
+.cue .en{font-weight:700;font-size:19px}
+.rule{margin:0 0 22px;color:var(--mute);max-width:68ch}
+.sec{font:600 14px/1 Archivo,sans-serif;color:var(--mute);margin:26px 0 10px}
+.build{border:2px dashed var(--line);border-radius:16px;padding:16px}
+.slots,.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;align-items:center}
+.slots{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.slots:empty::before{content:"Tap the tiles below in the right order";color:var(--mute);font-size:15px}
+.tile{border:0;border-radius:10px;padding:10px 14px;font-weight:700;color:#fff;min-height:44px;transition:transform .15s}
+.tile.q{background:var(--q)}.tile.h{background:var(--h)}.tile.w{background:var(--w)}.tile.v{background:var(--v)}.tile.r{background:var(--r)}
+.tile{color:light-dark(#fff,#111318)}
+.tile:active{transform:scale(.96)}
+.build.good{border-color:var(--ok);background:var(--okbg)}
+.build.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.brow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.btn{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;font-weight:700;min-height:44px}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+.msg{font-weight:700;color:var(--ok)}
+.ex{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ex li{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ex .ml{font-size:18px;margin:0}
+.ex .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:2px}
+.ex .en{font-size:18px;font-weight:700;margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line)}
+.ex .en[hidden]{display:none}
+.tag{font-size:13px;color:var(--mute);white-space:nowrap}
+mark{background:var(--mark);color:inherit;padding:0 3px;border-radius:4px}
+.reveal{border:0;background:none;color:var(--h);font-weight:700;padding:6px 0;min-height:44px}
+.trap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.trap div{border-radius:14px;padding:14px 16px;font-size:18px}
+.trap .x{background:var(--nobg);color:var(--no)}
+.trap .x s{text-decoration-thickness:2px}
+.trap .y{background:var(--okbg);color:var(--ok);font-weight:700}
+.trap b{display:block;font-size:13px;text-decoration:none;font-weight:700;margin-bottom:4px;opacity:.85}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;justify-content:space-between}
+.stage{max-width:720px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+select{font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.flash{perspective:1200px;height:clamp(260px,42vh,360px);cursor:pointer;margin-bottom:16px}
+.fi{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .fi{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px;gap:14px}
+.front{background:var(--band);color:#fff}
+.front .ml{font-size:clamp(20px,3vw,26px)}
+.back{background:var(--panel);border:2px solid var(--line);transform:rotateY(180deg)}
+.back p{font:700 clamp(20px,3vw,27px)/1.35 "Atkinson Hyperlegible",sans-serif;margin:0}
+.hint{font-size:14px;opacity:.8}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .btn{font-size:18px;padding:14px}
+.again{border-color:var(--no)!important;color:var(--no)}
+.got{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff}
+.stats{font-size:15px;color:var(--mute)}
+.qq{font:800 clamp(22px,3vw,30px)/1.15 Archivo,sans-serif;margin:6px 0 16px;letter-spacing:-.01em}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:16px 18px;font-size:19px;min-height:60px}
+.opt:hover{border-color:var(--h)}
+.opt.right{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+.opt.wrong{border-color:var(--no);background:var(--nobg);color:var(--no);text-decoration:line-through}
+.why{margin:14px 0;padding:12px 16px;border-radius:12px;background:var(--panel)}
+.big{font:800 clamp(48px,8vw,80px)/1 Archivo,sans-serif;color:var(--band)}
+.phr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ph{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:14px 16px;min-height:96px;display:flex;flex-direction:column;gap:6px}
+.ph .ml{font-size:17px}
+.ph .en{font-weight:700;color:var(--h);font-size:18px}
+.ph:not(.open) .en{visibility:hidden}
+@media(max-width:860px){.learn{grid-template-columns:minmax(0,1fr)}.rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}.rail button{flex:none}.rail .t{white-space:nowrap}}
+@media(max-width:600px){header{padding-top:16px}.sub{font-size:14px}nav a{padding:10px 13px}.cue{grid-template-columns:minmax(0,1fr)}.cue .ar{display:none}.trap{grid-template-columns:minmax(0,1fr)}.meter{width:100px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>CCL Grammar Coach</h1>
+      <p class="sub">14 patterns from the exam dialogues · Malayalam → English</p>
+    </div>
+    <div class="prog"><span id="pn">0 of 14 learned</span><span class="meter"><i id="pm"></i></span></div>
+  </div>
+  <nav>
+    <a href="#learn" data-v="learn">Learn</a>
+    <a href="#cards" data-v="cards">Flashcards</a>
+    <a href="#quiz" data-v="quiz">Quiz</a>
+    <a href="#phrases" data-v="phrases">Phrases</a>
+  </nav>
+</header>
+<main>
+  <section class="view" id="v-learn">
+    <div class="learn">
+      <div class="rail" id="rail" role="tablist" aria-label="Patterns"></div>
+      <article class="card" id="card"></article>
+    </div>
+  </section>
+
+  <section class="view" id="v-cards">
+    <div class="stage">
+      <div class="bar">
+        <select id="deck" aria-label="Choose a deck"></select>
+        <span class="stats" id="fstats"></span>
+      </div>
+      <div class="flash" id="flash" tabindex="0" role="button" aria-label="Flip card">
+        <div class="fi">
+          <div class="face front"><div class="ml" id="ff"></div><div class="hint">Say it in English, then tap to check</div></div>
+          <div class="face back"><p id="fb"></p><div class="hint" id="ft"></div></div>
+        </div>
+      </div>
+      <div class="acts">
+        <button class="btn again" id="fa">Again</button>
+        <button class="btn got" id="fg">Got it</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-quiz">
+    <div class="stage" id="quiz"></div>
+  </section>
+
+  <section class="view" id="v-phrases">
+    <div class="bar">
+      <p class="stats" style="margin:0">Phrases that come up again and again. Say the English, then tap to check.</p>
+      <button class="btn" id="showall">Show all English</button>
+    </div>
+    <div class="phr" id="phr"></div>
+  </section>
+</main>
+
+<script>
+{
+const D = {"T": [{"id": "bought", "title": "Bought or was bought?", "cue": [["വാങ്ങി / വാങ്ങിയിരുന്നു", "I bought"], ["മോഷണം പോയി / കേടുപാട് സംഭവിച്ചു", "was stolen / was damaged"]], "rule": "If the person did the action, no \"was\". Use was + V3 only when something happened TO them. Test: can you add \"by someone\"?", "frame": [["My car", "w"], ["has just been stolen", "v"], ["from the car park.", "r"]], "ex": [{"ml": "രണ്ട് വർഷം മുൻപാണ് ഞാൻ വീട് വാങ്ങിയത്.", "en": "I bought my house two years ago.", "hl": "bought", "d": "Home Insurance"}, {"ml": "ഞാൻ വിത്തുകൾ വാങ്ങിക്കഴിഞ്ഞു!", "en": "I've already bought the seeds!", "hl": "'ve already bought", "d": "Vegetable Garden"}, {"ml": "ഷോപ്പിംഗ് സെന്ററിലെ കാർ പാർക്കിൽ നിന്ന് എന്റെ കാർ ഇപ്പോൾ മോഷണം പോയി.", "en": "My car has just been stolen from the shopping centre car park.", "hl": "has just been stolen", "d": "Car Theft"}, {"ml": "ഇല്ല, ആ കാലയളവിൽ നിങ്ങളിൽ നിന്ന് വാടക ഈടാക്കില്ല.", "en": "No, you won't be charged rent for that period.", "hl": "won't be charged", "d": "Storm and Roof Damage"}, {"ml": "വൈകി പണമടച്ചതിന് എനിക്ക് പിഴ ലഭിക്കുമോ എന്ന് ഞാൻ ശരിക്കും ഭയപ്പെടുന്നു.", "en": "I'm very worried I'll be charged a penalty for paying late.", "hl": "be charged", "d": "Tax Payment"}], "trap": ["I was bought a washing machine.", "I bought a washing machine."]}, {"id": "do", "title": "Do / Does questions", "cue": [["…ഉണ്ടോ? / …േണ്ടതുണ്ടോ? / …ണോ?", "Do … ? / Does … need to … ?"]], "rule": "A yes/no question with a normal verb starts with Do (I, you, we, they) or Does (he, she, it). After Does, the verb has no -s.", "frame": [["Do", "h"], ["I", "w"], ["really need to see", "v"], ["a doctor?", "r"]], "ex": [{"ml": "ഞാൻ ശരിക്കും ഒരു ഡോക്ടറെ കാണേണ്ടതുണ്ടോ?", "en": "Do I really need to see a doctor?", "hl": "Do", "d": "Indigestion"}, {"ml": "ഞാൻ ഇതെല്ലാം വെവ്വേറെ വാങ്ങേണ്ടതുണ്ടോ?", "en": "Do I have to buy them all separately?", "hl": "Do", "d": "Food Business"}, {"ml": "എല്ലാ ദിവസവും അവൾക്ക് എന്തെങ്കിലും കൊണ്ടുവരേണ്ടതുണ്ടോ?", "en": "Does she need to bring anything with her each day?", "hl": "Does", "d": "Council Holiday Program"}, {"ml": "ഭിന്നശേഷിക്കാരായ കുട്ടികൾക്കുള്ള കളിപ്പാട്ടങ്ങളും നിങ്ങളുടെ പക്കലുണ്ടോ?", "en": "Do you also have toys for children with special needs?", "hl": "Do", "d": "Toy Library"}, {"ml": "രൂപകല്പന ചെയ്യുന്ന സേവനവും നിങ്ങൾ നൽകാറുണ്ടോ?", "en": "Do you offer a design service as well?", "hl": "Do", "d": "Car Workshop Brochure"}], "trap": ["I need to upload the form?", "Do I need to upload the form?"]}, {"id": "did", "title": "Did / didn't (past)", "cue": [["…ിരുന്നോ? / …ിയോ?", "Did … ?"], ["…ില്ലായിരുന്നു / …ിച്ചില്ല", "didn't …"]], "rule": "Did and didn't already show the past, so the verb after them stays plain: did see, didn't know (never did saw, didn't knew).", "frame": [["Did", "h"], ["you", "w"], ["see", "v"], ["anyone nearby?", "r"]], "ex": [{"ml": "എനിക്കതറിയില്ലായിരുന്നു.", "en": "I didn't know that.", "hl": "didn't know", "d": "Australian Election"}, {"ml": "സംശയാസ്പദമായ രീതിയിൽ ആരെയെങ്കിലും നിങ്ങൾ ആ പരിസരത്ത് കണ്ടിരുന്നോ?", "en": "Did you see anyone nearby who looked suspicious?", "hl": "Did you see", "d": "Stolen Mail"}, {"ml": "ഏകദേശം ഏത് സമയത്താണ് നിങ്ങൾക്ക് അവ ലഭിച്ചത്?", "en": "Roughly what time did you find them?", "hl": "did you find", "d": "Stolen Mail"}, {"ml": "നിങ്ങളുടെ തിരക്കിനിടയിൽ ബുദ്ധിമുട്ടിക്കാൻ ഞാൻ ആഗ്രഹിച്ചില്ല.", "en": "I didn't want to bother you while you were busy.", "hl": "didn't want", "d": "Social Media Group"}], "trap": ["Did you saw anyone nearby?", "Did you see anyone nearby?"]}, {"id": "have", "title": "Have done / have never done", "cue": [["…ിട്ടുണ്ട്", "I have … / I've …"], ["ഇതുവരെ …ിട്ടില്ല", "I've never …"]], "rule": "…ിട്ടുണ്ട് = have + V3. But if you say WHEN (yesterday, last week, two years ago), use the simple past instead.", "frame": [["I've", "h"], ["never ridden", "v"], ["an electric bike", "r"], ["before.", "r"]], "ex": [{"ml": "ഞാൻ ആ കത്തുകൾ കൂടെ കൊണ്ടുവന്നിട്ടുണ്ട്.", "en": "I've brought the letters with me.", "hl": "'ve brought", "d": "Stolen Mail"}, {"ml": "ഞാൻ ഇതിനുമുമ്പ് ഒരിക്കലും ഒരു ഇലക്ട്രിക് ബൈക്ക് ഓടിച്ചിട്ടില്ല.", "en": "I've never ridden an electric bike before.", "hl": "'ve never ridden", "d": "Bike Sharing System"}, {"ml": "സുരക്ഷാ പരിധിയെക്കുറിച്ച് ഞാൻ ഇതുവരെ കേട്ടിട്ടില്ല.", "en": "I've never heard of the Safety Net.", "hl": "'ve never heard", "d": "Safety Net"}, {"ml": "ചെറുപ്പക്കാർ ഇലക്ട്രിക് സ്കൂട്ടറുകളിൽ വളരെ വേഗത്തിൽ പോകുന്നത് ഞാൻ കണ്ടിട്ടുണ്ട്.", "en": "I've seen young people on electric scooters going far too fast.", "hl": "'ve seen", "d": "Bike Sharing System"}], "trap": ["I have bought it yesterday.", "I bought it yesterday."]}, {"id": "for", "title": "For three years / since", "cue": [["മൂന്ന് വർഷമായി … ചെയ്യുന്നു", "I've been …ing for three years"], ["…മുതൽ", "since …"]], "rule": "Started in the past and still going: have been + -ing. Use \"for\" with a length of time, \"since\" with a starting point.", "frame": [["I've been", "h"], ["teaching", "v"], ["dance", "r"], ["for ten years.", "r"]], "ex": [{"ml": "ഞാൻ പത്ത് വർഷമായി നൃത്തം പഠിപ്പിക്കുന്നുണ്ട്.", "en": "I've been teaching dance for ten years.", "hl": "'ve been teaching", "d": "Dance Teacher Interview"}, {"ml": "ഞാൻ മൂന്ന് വർഷമായി മുഴുവൻ സമയ ജോലി ചെയ്യുന്നുണ്ട്.", "en": "I've been working full-time for three years.", "hl": "'ve been working", "d": "Furniture Purchase"}, {"ml": "എത്ര നാളായി നിങ്ങൾ നൃത്തം പഠിപ്പിക്കുന്നുണ്ട്?", "en": "How long have you been teaching dance?", "hl": "have you been teaching", "d": "Dance Teacher Interview"}, {"ml": "കഴിഞ്ഞ മൂന്ന് വർഷമായി ഞാൻ ഒരേ മേൽവിലാസത്തിലാണ് താമസിക്കുന്നത്.", "en": "I've lived at the same address for three years.", "hl": "'ve lived", "d": "Australian Election"}, {"ml": "അവൻ ഒരു നായ്ക്കുട്ടിയായിരുന്നപ്പോൾ മുതൽ അവൻ ഞങ്ങളുടെ കൂടെയുണ്ട്.", "en": "We've had him since he was a puppy.", "hl": "since", "d": "Pet Dog"}], "trap": ["I am teaching dance since ten years.", "I've been teaching dance for ten years."]}, {"id": "can", "title": "Can / Could / Should / Will questions", "cue": [["…ാമോ? / സാധിക്കുമോ?", "Could you … ? / Can I … ?"], ["…ണോ? (offering)", "Should I … ?"], ["…വരുമോ? / …ുമോ?", "Will … ? / Would … ?"]], "rule": "These words start the question by themselves. Never put Do in front of them.", "frame": [["Could", "h"], ["you", "w"], ["explain", "v"], ["what it covers?", "r"]], "ex": [{"ml": "അതിൽ എന്തൊക്കെയാണ് ഉൾപ്പെടുന്നതെന്ന് നിങ്ങൾക്ക് വിശദീകരിക്കാമോ?", "en": "Could you explain what it covers?", "hl": "Could you", "d": "Food Business"}, {"ml": "ബാങ്കിൽ നിന്നുള്ള രസീത് ഞാൻ നിങ്ങൾക്ക് അയക്കണോ?", "en": "Should I send you the bank receipt?", "hl": "Should I", "d": "Tax Payment"}, {"ml": "എനിക്കിത് തവണകളായി അടയ്ക്കാൻ സാധിക്കുമോ?", "en": "Can I pay in instalments?", "hl": "Can I", "d": "Creative Writing Course"}, {"ml": "അവന് സ്വന്തമായി ബാറ്റും പാഡുകളും പോലുള്ള ഉപകരണങ്ങളും വാങ്ങേണ്ടി വരുമോ?", "en": "Will he also need to buy his own equipment, like a bat and pads?", "hl": "Will he", "d": "Sports Council"}, {"ml": "അത് സഹായിക്കുമോ?", "en": "Would that help?", "hl": "Would", "d": "Vegetable Garden"}], "trap": ["Do I can pay in instalments?", "Can I pay in instalments?"]}, {"id": "wh", "title": "How much / Which / What questions", "cue": [["എത്ര / ഏത് / എന്ത് / എവിടെ … ?", "How much / Which / What / Where + helper + who + verb"]], "rule": "Question word first, then a helper (does, do, will, are), then the person, then the verb. Don't keep statement order.", "frame": [["How much", "q"], ["does", "h"], ["the course", "w"], ["cost?", "v"]], "ex": [{"ml": "ഈ കോഴ്സിന് എത്ര രൂപയാണ് ചിലവാകുന്നത്?", "en": "How much does the course cost?", "hl": "How much does", "d": "Creative Writing Course"}, {"ml": "അതിന് എത്ര സമയമെടുക്കും?", "en": "How long will that take?", "hl": "How long will", "d": "Coat Exchange"}, {"ml": "ഞാൻ എന്താണ് ചെയ്യേണ്ടത്?", "en": "What do I need to do?", "hl": "What do I", "d": "Tax Payment"}, {"ml": "ഏത് ദിവസങ്ങളിലാണ് ഈ പരിപാടി നടക്കുന്നത്?", "en": "Which days are the sessions held?", "hl": "Which days are", "d": "Storytelling Session"}, {"ml": "ആളുകൾ എന്ത് തരത്തിലുള്ള കാര്യങ്ങളാണ് ആ കൂട്ടായ്മയിൽ പോസ്റ്റ് ചെയ്യാറുള്ളത്?", "en": "What kind of things do people post in the group?", "hl": "What kind of things do", "d": "Social Media Group"}], "trap": ["How much the course costs?", "How much does the course cost?"]}, {"id": "said", "title": "Reported speech: said / told / asked", "cue": [["…എന്ന് പറഞ്ഞു", "said (that) …"], ["എന്നോട് പറഞ്ഞു", "told me …"], ["…ാൻ ആവശ്യപ്പെട്ടു", "asked me to …"], ["…ോ എന്ന് ചോദിച്ചു", "asked if …"]], "rule": "Malayalam puts എന്ന് at the end; English puts that / if at the front. said + what, told + person, asked + if (no question order after it).", "frame": [["My assistant", "w"], ["said", "v"], ["you wanted", "r"], ["to see me.", "r"]], "ex": [{"ml": "നിങ്ങൾക്ക് എന്നെ കാണണമെന്ന് എന്റെ സഹായി പറഞ്ഞിരുന്നു.", "en": "My assistant said you wanted to see me.", "hl": "said", "d": "Carer's Leave"}, {"ml": "കുറഞ്ഞത് ഒരാഴ്ചയെങ്കിലും അമ്മയുടെ കൂടെ ഒരാൾ വേണമെന്ന് ഡോക്ടർ പറഞ്ഞിട്ടുണ്ട്.", "en": "The doctor said she'll need someone with her for at least a week.", "hl": "said", "d": "Carer's Leave"}, {"ml": "ഒരു സുഹൃത്താണ് ഈ സ്ഥലത്തെക്കുറിച്ച് എന്നോട് പറഞ്ഞത്.", "en": "A friend told me about this place.", "hl": "told me", "d": "Toy Library"}, {"ml": "ആരും എന്നോട് അത് പറഞ്ഞിരുന്നില്ല.", "en": "Nobody told me that.", "hl": "told me", "d": "Blood Test"}, {"ml": "എന്റെ ഡോക്ടർ എന്നോട് ഒരു രക്തപരിശോധന നടത്താൻ ആവശ്യപ്പെട്ടിട്ടുണ്ട്.", "en": "My GP has asked me to have a blood test.", "hl": "asked me to", "d": "Blood Test"}, {"ml": "എല്ലാം കുഴപ്പമില്ലല്ലോ എന്ന് അയാൾ ചോദിച്ചു.", "en": "He asked if everything was alright.", "hl": "asked if", "d": ""}], "trap": ["A friend said me about this place.", "A friend told me about this place."]}, {"id": "need", "title": "Need to / have to / don't need to", "cue": [["…േണ്ടതുണ്ട് / …ണം", "need to … / have to …"], ["…േണ്ടതില്ല", "don't need to … / won't need to …"], ["…ാൻ പാടില്ല", "mustn't …"]], "rule": "He / she needs to (with -s). After need to / have to, the verb stays plain.", "frame": [["She", "w"], ["needs to", "h"], ["learn.", "v"]], "ex": [{"ml": "അവൾ അത് പഠിക്കേണ്ടതുണ്ട്.", "en": "She needs to learn.", "hl": "needs to", "d": "Swimming Lesson"}, {"ml": "നിങ്ങൾ ആദ്യം ചെയ്യേണ്ടത് പോലീസിൽ വിവരമറിയിക്കുക എന്നതാണ്.", "en": "The first thing you need to do is report it to the police.", "hl": "need to", "d": "Car Theft"}, {"ml": "ഈ പ്രദേശത്ത് നല്ലൊരു മൃഗഡോക്ടറെ കണ്ടെത്തേണ്ടതുണ്ട്.", "en": "I'll also need to find a good vet in the area.", "hl": "need to", "d": "Pet Dog"}, {"ml": "നിങ്ങൾ ഒന്നും ചെയ്യേണ്ടതില്ല.", "en": "You won't need to do anything.", "hl": "won't need to", "d": "Dishwashing Machine"}, {"ml": "അതിന് കേടുപാടുകൾ സംഭവിക്കാൻ പാടില്ല.", "en": "It mustn't be damaged.", "hl": "mustn't", "d": "Vegetable Garden"}], "trap": ["She need to learn.", "She needs to learn."]}, {"id": "if", "title": "If / when", "cue": [["…ുണ്ടെങ്കിൽ / …ാൽ", "if …"], ["…ുമ്പോൾ", "when …"]], "rule": "The if / when part uses the present (if he needs), even about the future. The will / can goes in the other half.", "frame": [["If", "q"], ["he", "w"], ["needs", "v"], ["more time,", "r"], ["we can renew it.", "r"]], "ex": [{"ml": "വായ്പ തിരിച്ചടയ്ക്കാൻ അവന് കൂടുതൽ സമയം ആവശ്യമുണ്ടെങ്കിൽ, നമുക്ക് പിന്നീട് എപ്പോൾ വേണമെങ്കിലും അത് പുതുക്കാവുന്നതാണ്.", "en": "If he needs more time to repay the loan, we can always renew it later.", "hl": "If he needs", "d": "Typing Business Contract"}, {"ml": "നിങ്ങൾക്ക് എന്തെങ്കിലും സഹായം ആവശ്യമുണ്ടെങ്കിൽ നിങ്ങളെ സഹായിക്കുന്നതിൽ എനിക്ക് സന്തോഷമേയുള്ളൂ.", "en": "I'd be happy to lend a hand, if you need any extra help.", "hl": "if you need", "d": "Local Gardening Group"}, {"ml": "അവസാന തീയതിക്ക് മുൻപ് തന്നെ പണമടച്ചതായി നിങ്ങൾക്ക് കാണിക്കാൻ കഴിഞ്ഞാൽ, എന്ത് പിഴയായാലും ഒഴിവാക്കാൻ ഞങ്ങൾക്ക് ആവശ്യപ്പെടാവുന്നതാണ്.", "en": "If you can show that the payment was made before the due date, we can ask for any penalty to be removed.", "hl": "If you can show", "d": "Tax Payment"}, {"ml": "ഈ വിവരം ഞാൻ അവളോട് പറയുമ്പോൾ അവൾക്ക് വളരെയധികം സന്തോഷമാകുമെന്ന് എനിക്കുറപ്പുണ്ട്.", "en": "I'm sure she'll be very excited when I tell her.", "hl": "when I tell", "d": "Storytelling Session"}], "trap": ["If he will need more time, we can renew it.", "If he needs more time, we can renew it."]}, {"id": "she", "title": "He / she + -s", "cue": [["അവൾ / അവൻ / അമ്മ + verb", "she goes, he likes, she doesn't, she has"]], "rule": "Malayalam verbs don't change for he or she, so this slips easily. In English: she goes, he plays, she has, she doesn't.", "frame": [["She", "w"], ["goes", "v"], ["to kindergarten", "r"], ["three days a week.", "r"]], "ex": [{"ml": "അവൾ ആഴ്ചയിൽ മൂന്ന് ദിവസം കിന്റർഗാർട്ടനിൽ പോകുന്നുണ്ട്.", "en": "She goes to kindergarten three days a week.", "hl": "goes", "d": "Storytelling Session"}, {"ml": "അവൾക്കത് വളരെ ഇഷ്ടമാണ്, എല്ലാ ദിവസവും അവൾ അത് പരിശീലിക്കാറുമുണ്ട്.", "en": "She loves it and practises every day.", "hl": "loves", "d": "After-School Music Class"}, {"ml": "വെള്ളത്തിൽ ഇറങ്ങാൻ അവൾ ഒട്ടും സമ്മതിക്കുന്നില്ല.", "en": "She simply refuses to get into the water.", "hl": "refuses", "d": "Swimming Lesson"}, {"ml": "എന്റെ അമ്മയുടെ പക്കൽ ഇപ്പോൾ ചൂട് നൽകുന്ന കോട്ടുകളൊന്നുമില്ല.", "en": "My mother doesn't have a warm coat at the moment.", "hl": "doesn't have", "d": "Coat Exchange"}, {"ml": "അവൾക്ക് അലർജിയൊന്നുമില്ല.", "en": "She has no allergies.", "hl": "has", "d": "Storytelling Session"}], "trap": ["My mother don't have a warm coat.", "My mother doesn't have a warm coat."]}, {"id": "there", "title": "There is / Is there … ?", "cue": [["(place) … ഉണ്ട്", "There's … / There are …"], ["… ഉണ്ടോ?", "Is there … ? / Are there … ?"], ["എനിക്ക് … ഉണ്ട്", "I have …"]], "rule": "ഉണ്ട് about a place or a thing that exists = There is. ഉണ്ട് about a person = have. One thing: is. Many: are.", "frame": [["There's", "h"], ["a map", "w"], ["on the council website.", "r"]], "ex": [{"ml": "നഗരസഭയുടെ വെബ്സൈറ്റിൽ ഒരു രൂപരേഖയുണ്ട്.", "en": "There's a map on the council website.", "hl": "There's", "d": "Walking the Dogs"}, {"ml": "അവിടെ ഇപ്പോഴും സീറ്റുകൾ ഒഴിവുണ്ടോ?", "en": "Are there still places available?", "hl": "Are there", "d": "Council Holiday Program"}, {"ml": "തിരഞ്ഞെടുപ്പിന് മുൻപായി പേര് ചേർക്കുന്നതിന് എന്തെങ്കിലും അവസാന തീയതിയുണ്ടോ?", "en": "Is there a deadline for enrolling before the election?", "hl": "Is there", "d": "Australian Election"}, {"ml": "ഞാൻ ചെയ്യേണ്ട മറ്റെന്തെങ്കിലുമുണ്ടോ?", "en": "Is there anything else I need to do?", "hl": "Is there", "d": "IBS"}], "trap": ["In the council website have a map.", "There's a map on the council website."]}, {"id": "time", "title": "At / on / in (time)", "cue": [["… മണിക്ക്", "at 2 o'clock"], ["തിങ്കളാഴ്ച / വ്യാഴാഴ്ച", "on Monday"], ["ഫെബ്രുവരിയിൽ / രാവിലെ", "in February / in the morning"]], "rule": "at + clock time, on + day or date, in + month, year, morning. With this / next / last: no at, on or in (this weekend, next Monday).", "frame": [["Let's meet", "v"], ["on Thursday", "r"], ["at two o'clock.", "r"]], "ex": [{"ml": "വ്യാഴാഴ്ച രണ്ട് മണിക്ക് നമുക്ക് എന്റെ ഓഫീസിൽ വെച്ച് കാണാം.", "en": "Let's meet on Thursday at two o'clock at my office.", "hl": "on Thursday at two", "d": "Food Business"}, {"ml": "വെള്ളിയാഴ്ച രാവിലെ പ്രഭാതഭക്ഷണം കഴിക്കാതെ ഞാൻ തിരികെ വരാം.", "en": "I'll come back on Friday morning without having breakfast.", "hl": "on Friday morning", "d": "Blood Test"}, {"ml": "ഫെബ്രുവരിയിലെ ആദ്യത്തെ വെള്ളിയാഴ്ച തുടങ്ങി എല്ലാ ബുധനാഴ്ചയും വെള്ളിയാഴ്ചയും രാവിലെ പത്ത് മണി മുതൽ പതിനൊന്ന് മണി വരെയാണ് അവ നടക്കുന്നത്.", "en": "They're held every Wednesday and Friday morning, from ten to eleven, starting on the first Friday in February.", "hl": "in February", "d": "Storytelling Session"}, {"ml": "ഈ വാരാന്ത്യത്തിൽ പട്ടിക തയ്യാറാക്കാൻ ഞാൻ എന്റെ മാതാപിതാക്കളോട് പറയാം, ഞാൻ തിങ്കളാഴ്ച അത് നിങ്ങൾക്ക് ഇമെയിൽ ചെയ്യാം.", "en": "I'll ask my parents to help me make the list this weekend, and I'll email it to you on Monday.", "hl": "on Monday", "d": "Goods Shipping"}], "trap": ["Let's meet in Thursday on two o'clock.", "Let's meet on Thursday at two o'clock."]}, {"id": "will", "title": "I'll … (promises and offers)", "cue": [["ഞാൻ …ാം / …ോളാം", "I'll …"]], "rule": "…ാം here is a promise or an offer, so say \"I'll\", not \"I can\" (which sounds like ability) or \"I am …\".", "frame": [["I'll", "h"], ["fill in", "v"], ["the form", "r"], ["now.", "r"]], "ex": [{"ml": "ഞാൻ ഇപ്പോൾ തന്നെ ഫോറം പൂരിപ്പിക്കാം.", "en": "I'll fill in the form now.", "hl": "I'll fill in", "d": "Council Holiday Program"}, {"ml": "ഞാൻ ഇവിടെത്തന്നെ കാത്തിരിക്കാം.", "en": "I'll wait here.", "hl": "I'll wait", "d": "Safety Net"}, {"ml": "ഞാൻ ഇന്ന് തന്നെ ഓർഡർ നൽകാം.", "en": "I'll order it today.", "hl": "I'll order", "d": "Dishwashing Machine"}, {"ml": "തീർച്ചയായും, എല്ലാ ചിലവുകളും ഞാൻ തന്നെ വഹിച്ചോളാം.", "en": "Of course, I'll cover all the costs myself.", "hl": "I'll cover", "d": "Vegetable Garden"}], "trap": ["I am fill the form now.", "I'll fill in the form now."]}], "PH": [["ഇന്ന് ഞാൻ നിങ്ങളെ എങ്ങനെയാണ് സഹായിക്കേണ്ടത്?", "How can I help you today?"], ["ദയവായി ഇരിക്കുക.", "Please have a seat."], ["എല്ലാം കുഴപ്പമില്ലല്ലോ?", "Is everything alright?"], ["അത് കേട്ടതിൽ എനിക്ക് വിഷമമുണ്ട്.", "I'm sorry to hear that."], ["അതൊരു വലിയ ആശ്വാസമാണ്.", "That's a huge relief."], ["അതറിയാൻ കഴിഞ്ഞതിൽ സന്തോഷം.", "That's good to hear."], ["അത് വളരെ നന്നായിരിക്കും.", "That sounds perfect."], ["അത് കുഴപ്പമില്ല.", "That's fine."], ["എനിക്ക് മനസ്സിലായി.", "I see."], ["നിങ്ങളുടെ ആശങ്ക എനിക്ക് മനസ്സിലാകുന്നുണ്ട്.", "I understand your concern."], ["വിഷമിക്കേണ്ട.", "Don't worry."], ["അതിനിടയിൽ", "In the meantime"], ["അത് ന്യായമാണെന്ന് തോന്നുന്നു.", "That sounds fair."], ["നേരത്തെ അറിയിച്ചതിന് നന്ദി.", "Thanks for the heads-up."], ["ഞാൻ ഇവിടെ പുതിയ ആളാണ്.", "I'm new here."], ["എന്താണ് ചെയ്യേണ്ടതെന്ന് എനിക്കൊരു എത്തുംപിടിയുമില്ല.", "I have no idea what to do."]], "Q": [["I bought a washing machine.", "I was bought a washing machine.", "You did the buying, so no \"was\"."], ["Do I need to upload the form?", "I need to upload the form?", "A yes/no question needs Do at the front."], ["Does she need to bring anything?", "Does she needs to bring anything?", "After Does, no -s on the verb."], ["Did you see anyone nearby?", "Did you saw anyone nearby?", "After Did, the plain verb: see."], ["I didn't know that.", "I don't knew that.", "Past negative = didn't + plain verb."], ["I bought it yesterday.", "I have bought it yesterday.", "\"Yesterday\" is a finished time, so simple past."], ["I've never ridden an electric bike.", "I have never ride an electric bike.", "have + V3: ridden."], ["I've been teaching dance for ten years.", "I am teaching dance since ten years.", "Still going: have been + -ing, and \"for\" with a length of time."], ["Can I pay in instalments?", "Do I can pay in instalments?", "Can starts the question by itself."], ["How much does the course cost?", "How much the course costs?", "Question word + does + subject + plain verb."], ["What do I need to do?", "What I need to do?", "Question word + do + I."], ["A friend told me about this place.", "A friend said me about this place.", "told + person. said + what."], ["He asked if everything was alright.", "He asked is everything alright.", "asked if + normal order."], ["She needs to learn.", "She need to learn.", "she → needs."], ["If he needs more time, we can renew it.", "If he will need more time, we can renew it.", "No will in the if part."], ["My mother doesn't have a warm coat.", "My mother don't have a warm coat.", "he / she → doesn't."], ["There's a map on the council website.", "In the council website have a map.", "A thing that exists in a place: There is."], ["Let's meet on Thursday at two o'clock.", "Let's meet in Thursday on two o'clock.", "on + day, at + clock time."], ["I'll fill in the form now.", "I am fill the form now.", "…ാം = a promise: I'll."], ["My car has just been stolen.", "My car has just stolen.", "The car didn't steal; it was stolen."]]};
+const T = D.T, PH = D.PH, Q = D.Q;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ROLE = {q:'Question word', h:'Helper', w:'Who / what', v:'Action', r:'Rest'};
+let store = {learned: []};
+try { store = JSON.parse(localStorage.getItem('ccl-coach') || '') || store; } catch (e) {}
+const save = () => { try { localStorage.setItem('ccl-coach', JSON.stringify(store)); } catch (e) {} };
+
+/* progress */
+function prog() {
+  const n = store.learned.length;
+  document.getElementById('pn').textContent = n + ' of ' + T.length + ' learned';
+  document.getElementById('pm').style.width = (100 * n / T.length) + '%';
+}
+
+/* learn */
+let cur = 0;
+function rail() {
+  document.getElementById('rail').innerHTML = T.map((t, i) =>
+    `<button role="tab" data-i="${i}" aria-selected="${i === cur}" class="${store.learned.includes(t.id) ? 'done' : ''}"><span class="n">${store.learned.includes(t.id) ? '✓' : i + 1}</span><span class="t">${esc(t.title)}</span></button>`).join('');
+}
+function hl(en, h) {
+  const i = en.indexOf(h);
+  return i < 0 ? esc(en) : esc(en.slice(0, i)) + '<mark>' + esc(h) + '</mark>' + esc(en.slice(i + h.length));
+}
+function card() {
+  const t = T[cur], learned = store.learned.includes(t.id);
+  const roles = [...new Set(t.frame.map(f => f[1]))];
+  document.getElementById('card').innerHTML = `
+    <h2>${esc(t.title)}</h2>
+    <div class="cues">${t.cue.map(c => `<div class="cue"><span class="ml">${esc(c[0])}</span><span class="ar">→</span><span class="en">${esc(c[1])}</span></div>`).join('')}</div>
+    <p class="rule">${esc(t.rule)}</p>
+    <div class="sec">Build the sentence</div>
+    <div class="build" id="build">
+      <div class="slots" id="slots"></div>
+      <div class="pool" id="pool"></div>
+      <div class="brow">
+        <div class="legend">${roles.map(r => `<span style="--c:var(--${r})">${ROLE[r]}</span>`).join('')}</div>
+        <div><span class="msg" id="bmsg"></span> <button class="btn" id="breset">Start again</button></div>
+      </div>
+    </div>
+    <div class="sec">From the dialogues: read the Malayalam, say the English, then check</div>
+    <ul class="ex">${t.ex.map((e, i) => `<li><p class="ml">${esc(e.ml)}</p><p class="en" id="en${i}" hidden>${hl(e.en, e.hl)}</p><div class="row"><button class="reveal" data-e="${i}">Show English</button>${e.d ? `<span class="tag">${esc(e.d)}</span>` : ''}</div></li>`).join('')}</ul>
+    <div class="sec">Watch out</div>
+    <div class="trap"><div class="x"><b>✗ Wrong</b><s>${esc(t.trap[0])}</s></div><div class="y"><b>✓ Right</b>${esc(t.trap[1])}</div></div>
+    <div class="foot">
+      <button class="btn ${learned ? '' : 'pri'}" id="mark">${learned ? '✓ Learned (tap to undo)' : 'Mark as learned'}</button>
+      ${cur < T.length - 1 ? `<button class="btn" id="next">Next: ${esc(T[cur + 1].title)} →</button>` : ''}
+    </div>`;
+  builder();
+}
+let placed = [], pool = [];
+function builder() {
+  const t = T[cur];
+  placed = [];
+  pool = shuffle(t.frame.map((f, i) => ({i, text: f[0], role: f[1]})));
+  if (pool.every((p, k) => p.i === k) && pool.length > 1) pool.reverse();
+  drawB();
+}
+function drawB() {
+  const tl = (p, where) => `<button class="tile ${p.role}" data-w="${where}" data-i="${p.i}">${esc(p.text)}</button>`;
+  document.getElementById('slots').innerHTML = placed.map(p => tl(p, 's')).join('');
+  document.getElementById('pool').innerHTML = pool.map(p => tl(p, 'p')).join('');
+  const b = document.getElementById('build'), m = document.getElementById('bmsg');
+  b.classList.remove('good'); m.textContent = '';
+  if (!pool.length) {
+    if (placed.every((p, k) => p.i === k)) { b.classList.add('good'); m.textContent = 'Perfect order!'; }
+    else { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); m.style.color = 'var(--no)'; m.textContent = 'Not quite. Tap a tile to send it back.'; return; }
+  }
+  m.style.color = '';
+}
+document.getElementById('rail').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  cur = +b.dataset.i; rail(); card(); document.getElementById('card').scrollIntoView({block: 'nearest'});
+});
+document.getElementById('card').addEventListener('click', e => {
+  const tile = e.target.closest('.tile');
+  if (tile) {
+    const i = +tile.dataset.i;
+    if (tile.dataset.w === 'p') { const k = pool.findIndex(p => p.i === i); placed.push(pool.splice(k, 1)[0]); }
+    else { const k = placed.findIndex(p => p.i === i); pool.push(placed.splice(k, 1)[0]); }
+    drawB(); return;
+  }
+  const r = e.target.closest('.reveal');
+  if (r) { const en = document.getElementById('en' + r.dataset.e); en.hidden = !en.hidden; r.textContent = en.hidden ? 'Show English' : 'Hide'; return; }
+  if (e.target.closest('#breset')) { builder(); return; }
+  if (e.target.closest('#mark')) {
+    const id = T[cur].id;
+    store.learned = store.learned.includes(id) ? store.learned.filter(x => x !== id) : store.learned.concat(id);
+    save(); prog(); rail(); card(); return;
+  }
+  if (e.target.closest('#next')) { cur++; rail(); card(); window.scrollTo({top: 0, behavior: 'smooth'}); }
+});
+
+/* flashcards */
+const deckSel = document.getElementById('deck');
+deckSel.innerHTML = '<option value="all">All patterns</option>' + T.map((t, i) => `<option value="${i}">${esc(t.title)}</option>`).join('') + '<option value="ph">Key phrases</option>';
+let fq = [], fgot = 0, fagain = 0;
+const flash = document.getElementById('flash');
+function deck() {
+  const v = deckSel.value;
+  let items = v === 'ph' ? PH.map(p => ({ml: p[0], en: p[1], d: 'Key phrase'})) :
+    (v === 'all' ? T : [T[+v]]).flatMap(t => t.ex.map(e => ({ml: e.ml, en: e.en, d: t.title})));
+  fq = shuffle(items); fgot = 0; fagain = 0; showF();
+}
+function showF() {
+  const s = document.getElementById('fstats');
+  const set = () => {
+    if (!fq.length) {
+      document.getElementById('ff').textContent = 'Deck finished! Tap Got it to reshuffle.';
+      document.getElementById('fb').textContent = ''; document.getElementById('ft').textContent = '';
+      s.textContent = `Got ${fgot} · Again ${fagain}`; return;
+    }
+    const c = fq[0];
+    document.getElementById('ff').textContent = c.ml;
+    document.getElementById('fb').textContent = c.en; document.getElementById('ft').textContent = c.d;
+    s.textContent = `${fq.length} left · Got ${fgot} · Again ${fagain}`;
+  };
+  if (flash.classList.contains('flip')) { flash.classList.remove('flip'); setTimeout(set, 260); } else set();
+}
+const flip = () => fq.length && flash.classList.toggle('flip');
+flash.addEventListener('click', flip);
+flash.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+document.getElementById('fg').addEventListener('click', () => { if (!fq.length) return deck(); fq.shift(); fgot++; showF(); });
+document.getElementById('fa').addEventListener('click', () => { if (!fq.length) return deck(); const c = fq.shift(); fq.splice(Math.min(3, fq.length), 0, c); fagain++; showF(); });
+deckSel.addEventListener('change', deck);
+
+/* quiz */
+let qs = [], qi = 0, score = 0, missed = [];
+const qz = document.getElementById('quiz');
+function startQ() { qs = shuffle(Q); qi = 0; score = 0; missed = []; drawQ(); }
+function drawQ() {
+  if (qi >= qs.length) {
+    qz.innerHTML = `<div class="bar"><span class="stats">Done</span></div><div class="big">${score} / ${qs.length}</div>
+      <p>${score === qs.length ? 'Every one right. Well done.' : 'Look at these again:'}</p>
+      ${missed.map(m => `<div class="trap" style="margin-bottom:8px"><div class="x"><b>✗</b><s>${esc(m[1])}</s></div><div class="y"><b>✓</b>${esc(m[0])}</div></div>`).join('')}
+      <button class="btn pri" id="qr" style="margin-top:14px">Try again</button>`;
+    return;
+  }
+  const q = qs[qi], opts = shuffle([0, 1]);
+  qz.innerHTML = `<div class="bar"><span class="stats">Question ${qi + 1} of ${qs.length}</span><span class="stats">Score ${score}</span></div>
+    <div class="qq">Which one is correct?</div>
+    <div class="opts">${opts.map(o => `<button class="opt" data-o="${o}">${esc(q[o])}</button>`).join('')}</div>
+    <div id="qw"></div>`;
+}
+qz.addEventListener('click', e => {
+  if (e.target.closest('#qr')) return startQ();
+  if (e.target.closest('#qn')) { qi++; return drawQ(); }
+  const b = e.target.closest('.opt'); if (!b || qz.querySelector('.right')) return;
+  const q = qs[qi], ok = b.dataset.o === '0';
+  if (ok) score++; else missed.push(q);
+  qz.querySelectorAll('.opt').forEach(x => x.classList.add(x.dataset.o === '0' ? 'right' : 'wrong'));
+  document.getElementById('qw').innerHTML = `<div class="why"><b>${ok ? 'Right.' : 'Not this time.'}</b> ${esc(q[2])}</div><button class="btn pri" id="qn">${qi < qs.length - 1 ? 'Next' : 'See score'}</button>`;
+  document.getElementById('qn').focus();
+});
+
+/* phrases */
+const phr = document.getElementById('phr');
+phr.innerHTML = PH.map(p => `<button class="ph"><span class="ml">${esc(p[0])}</span><span class="en">${esc(p[1])}</span></button>`).join('');
+phr.addEventListener('click', e => { const b = e.target.closest('.ph'); if (b) b.classList.toggle('open'); });
+document.getElementById('showall').addEventListener('click', e => {
+  const all = [...phr.children], open = !all.every(b => b.classList.contains('open'));
+  all.forEach(b => b.classList.toggle('open', open)); e.target.textContent = open ? 'Hide all English' : 'Show all English';
+});
+
+/* routing */
+function route() {
+  const v = ['learn', 'cards', 'quiz', 'phrases'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'learn';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+window.addEventListener('hashchange', route);
+
+prog(); rail(); card(); deck(); startQ(); route();
+}
+</script>
+</body>
+</html>
